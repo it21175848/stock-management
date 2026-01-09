@@ -5,7 +5,103 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StockFlow — Stock In/Out</title>
     <link rel="stylesheet" href="assets/styles.css" />
+
+    <style>
+      /* Extra UI for this page */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 999;
+      }
+      .modal {
+        width: min(760px, 100%);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .modal-head h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .modal-head p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .icon-btn {
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 8px 10px;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .field {
+        grid-column: span 6;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field.full {
+        grid-column: span 12;
+      }
+      label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+      input,
+      select {
+        padding: 12px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        outline: none;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .modal-actions {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      @media (max-width: 680px) {
+        .field {
+          grid-column: span 12;
+        }
+      }
+    </style>
   </head>
+
   <body>
     <div class="app">
       <aside class="sidebar">
@@ -16,26 +112,26 @@
             <p>Stock Management UI</p>
           </div>
         </div>
+
         <nav class="nav">
           <a data-nav href="index.html"
-            ><span class="label">Dashboard</span>
-            <span class="badge">Home</span></a
+            ><span class="label">Dashboard</span
+            ><span class="badge">Home</span></a
           >
           <a data-nav href="products.html"
-            ><span class="label">Products</span>
-            <span class="badge">42</span></a
+            ><span class="label">Products</span
+            ><span class="badge">15+</span></a
           >
           <a data-nav href="transactions.html"
-            ><span class="label">Stock In/Out</span>
-            <span class="badge">Today</span></a
+            ><span class="label">Stock In/Out</span
+            ><span class="badge">15+</span></a
           >
           <a data-nav href="suppliers.html"
-            ><span class="label">Suppliers</span>
-            <span class="badge">8</span></a
+            ><span class="label">Suppliers</span
+            ><span class="badge">15+</span></a
           >
           <a data-nav href="reports.html"
-            ><span class="label">Reports</span>
-            <span class="badge">PDF</span></a
+            ><span class="label">Reports</span><span class="badge">PDF</span></a
           >
         </nav>
       </aside>
@@ -43,27 +139,80 @@
       <main class="main">
         <div class="topbar">
           <div class="search">
-            <span style="color: var(--muted)">⌕</span
-            ><input placeholder="Search invoices, GRN, product..." />
+            <span style="color: var(--muted)">⌕</span>
+            <input
+              id="searchInput"
+              placeholder="Search by Ref, Item, Type (IN/OUT)..."
+            />
           </div>
           <div class="actions">
             <button class="btn" onclick="toggleTheme()">🌙 / ☀️</button>
-            <button class="btn primary">+ New Transaction</button>
+            <button class="btn primary" id="openModalBtn">
+              + New Transaction
+            </button>
           </div>
         </div>
 
         <div class="page-title">
           <div>
             <h2>Stock In / Out</h2>
-            <p>Track stock movement with invoice/GRN references.</p>
+            <p>
+              Track stock movement with invoice/GRN references (dummy + add
+              new).
+            </p>
           </div>
           <div class="pill"><span class="dot mid"></span> Mixed</div>
         </div>
 
+        <!-- Summary cards -->
+        <section class="grid" style="margin-bottom: 14px">
+          <div class="card" style="grid-column: span 3">
+            <h3>Today IN</h3>
+            <div class="kpi">
+              <div class="stat" id="todayIn">0</div>
+              <span class="delta good">entries</span>
+            </div>
+          </div>
+          <div class="card" style="grid-column: span 3">
+            <h3>Today OUT</h3>
+            <div class="kpi">
+              <div class="stat" id="todayOut">0</div>
+              <span class="delta bad">entries</span>
+            </div>
+          </div>
+          <div class="card" style="grid-column: span 3">
+            <h3>Net Movement</h3>
+            <div class="kpi">
+              <div class="stat" id="netMove">0</div>
+              <span class="delta">qty</span>
+            </div>
+          </div>
+          <div class="card" style="grid-column: span 3">
+            <h3>Total Value</h3>
+            <div class="kpi">
+              <div class="stat" id="totalValue">LKR 0</div>
+              <span class="delta">all rows</span>
+            </div>
+          </div>
+        </section>
+
         <section class="grid">
           <div class="card" style="grid-column: span 12">
-            <h3>Transactions (Dummy)</h3>
-            <div class="table-wrap">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+              "
+            >
+              <h3 style="margin: 0">Transactions</h3>
+              <div class="pill">
+                <span class="dot mid"></span> Saved in browser
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-top: 10px">
               <table>
                 <thead>
                   <tr>
@@ -76,52 +225,7 @@
                     <th>Total</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <td>2026-01-10</td>
-                    <td>GRN-0091</td>
-                    <td>
-                      <span class="pill"><span class="dot ok"></span>IN</span>
-                    </td>
-                    <td>White Cement 50kg</td>
-                    <td>30</td>
-                    <td>LKR 3,050</td>
-                    <td>LKR 91,500</td>
-                  </tr>
-                  <tr>
-                    <td>2026-01-10</td>
-                    <td>INV-1042</td>
-                    <td>
-                      <span class="pill"><span class="dot mid"></span>OUT</span>
-                    </td>
-                    <td>LED Bulb 12W</td>
-                    <td>6</td>
-                    <td>LKR 420</td>
-                    <td>LKR 2,520</td>
-                  </tr>
-                  <tr>
-                    <td>2026-01-09</td>
-                    <td>GRN-0090</td>
-                    <td>
-                      <span class="pill"><span class="dot ok"></span>IN</span>
-                    </td>
-                    <td>PVC Pipe 2 inch</td>
-                    <td>50</td>
-                    <td>LKR 1,050</td>
-                    <td>LKR 52,500</td>
-                  </tr>
-                  <tr>
-                    <td>2026-01-09</td>
-                    <td>INV-1041</td>
-                    <td>
-                      <span class="pill"><span class="dot mid"></span>OUT</span>
-                    </td>
-                    <td>Paint Roller 4"</td>
-                    <td>4</td>
-                    <td>LKR 780</td>
-                    <td>LKR 3,120</td>
-                  </tr>
-                </tbody>
+                <tbody id="txBody"></tbody>
               </table>
             </div>
           </div>
@@ -129,6 +233,386 @@
       </main>
     </div>
 
+    <!-- Modal -->
+    <div
+      class="modal-backdrop"
+      id="modalBackdrop"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <h3>Add New Transaction</h3>
+            <p>Create a Stock IN (GRN) or Stock OUT (Invoice) entry.</p>
+          </div>
+          <button class="icon-btn" id="closeModalBtn" title="Close">✕</button>
+        </div>
+
+        <form id="txForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>Date</label>
+              <input id="tDate" type="date" required />
+            </div>
+
+            <div class="field">
+              <label>Type</label>
+              <select id="tType" required>
+                <option value="">Select...</option>
+                <option value="IN">IN (GRN)</option>
+                <option value="OUT">OUT (Invoice)</option>
+              </select>
+              <div class="hint">IN adds stock, OUT reduces stock (demo).</div>
+            </div>
+
+            <div class="field">
+              <label>Reference No</label>
+              <input
+                id="tRef"
+                required
+                placeholder="e.g., GRN-0099 / INV-1100"
+              />
+            </div>
+
+            <div class="field">
+              <label>Item</label>
+              <input
+                id="tItem"
+                required
+                placeholder="e.g., White Cement 50kg"
+              />
+            </div>
+
+            <div class="field">
+              <label>Quantity</label>
+              <input
+                id="tQty"
+                type="number"
+                min="1"
+                required
+                placeholder="e.g., 10"
+              />
+            </div>
+
+            <div class="field">
+              <label>Unit Price (LKR)</label>
+              <input
+                id="tPrice"
+                type="number"
+                min="0"
+                required
+                placeholder="e.g., 3250"
+              />
+            </div>
+
+            <div class="field full">
+              <label>Calculated Total</label>
+              <input id="tTotal" disabled placeholder="Auto calculated" />
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn" id="cancelBtn">Cancel</button>
+            <button type="submit" class="btn primary">Add Transaction</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script src="assets/app.js"></script>
+    <script>
+      // ---------- Dummy 15 transactions ----------
+      const defaultTx = [
+        {
+          date: "2026-01-10",
+          ref: "GRN-0091",
+          type: "IN",
+          item: "White Cement 50kg",
+          qty: 30,
+          price: 3050,
+        },
+        {
+          date: "2026-01-10",
+          ref: "INV-1042",
+          type: "OUT",
+          item: "LED Bulb 12W",
+          qty: 6,
+          price: 420,
+        },
+        {
+          date: "2026-01-09",
+          ref: "GRN-0090",
+          type: "IN",
+          item: "PVC Pipe 2 inch",
+          qty: 50,
+          price: 1050,
+        },
+        {
+          date: "2026-01-09",
+          ref: "INV-1041",
+          type: "OUT",
+          item: 'Paint Roller 4"',
+          qty: 4,
+          price: 780,
+        },
+
+        {
+          date: "2026-01-08",
+          ref: "INV-1039",
+          type: "OUT",
+          item: "Grey Cement 50kg",
+          qty: 8,
+          price: 2950,
+        },
+        {
+          date: "2026-01-08",
+          ref: "GRN-0089",
+          type: "IN",
+          item: "Switch 1-Gang",
+          qty: 80,
+          price: 210,
+        },
+        {
+          date: "2026-01-07",
+          ref: "INV-1038",
+          type: "OUT",
+          item: "Teflon Tape",
+          qty: 12,
+          price: 120,
+        },
+        {
+          date: "2026-01-07",
+          ref: "GRN-0088",
+          type: "IN",
+          item: "Hammer 16oz",
+          qty: 15,
+          price: 1400,
+        },
+
+        {
+          date: "2026-01-06",
+          ref: "INV-1036",
+          type: "OUT",
+          item: "Copper Wire 1.5mm (10m)",
+          qty: 3,
+          price: 1450,
+        },
+        {
+          date: "2026-01-06",
+          ref: "GRN-0087",
+          type: "IN",
+          item: "Wall Putty 20kg",
+          qty: 20,
+          price: 2150,
+        },
+        {
+          date: "2026-01-05",
+          ref: "INV-1035",
+          type: "OUT",
+          item: "PVC Elbow 2 inch",
+          qty: 10,
+          price: 180,
+        },
+        {
+          date: "2026-01-05",
+          ref: "GRN-0086",
+          type: "IN",
+          item: "Primer 1L",
+          qty: 25,
+          price: 1200,
+        },
+
+        {
+          date: "2026-01-04",
+          ref: "INV-1033",
+          type: "OUT",
+          item: "Safety Gloves (Pair)",
+          qty: 8,
+          price: 390,
+        },
+        {
+          date: "2026-01-04",
+          ref: "GRN-0085",
+          type: "IN",
+          item: "Nails 2 inch (1kg)",
+          qty: 40,
+          price: 620,
+        },
+        {
+          date: "2026-01-03",
+          ref: "INV-1031",
+          type: "OUT",
+          item: "Screwdriver Set (6pcs)",
+          qty: 2,
+          price: 2200,
+        },
+      ];
+
+      const LS_KEY = "stockflow_transactions";
+
+      function loadTx() {
+        const saved = localStorage.getItem(LS_KEY);
+        return saved ? JSON.parse(saved) : defaultTx;
+      }
+      function saveTx(list) {
+        localStorage.setItem(LS_KEY, JSON.stringify(list));
+      }
+
+      function fmtLKR(n) {
+        return "LKR " + Number(n).toLocaleString("en-LK");
+      }
+
+      function typeDot(type) {
+        return type === "IN" ? "ok" : "mid";
+      }
+
+      let tx = loadTx();
+
+      function renderTx(filter = "") {
+        const tbody = document.getElementById("txBody");
+        const q = filter.trim().toLowerCase();
+
+        // sort newest first
+        const sorted = [...tx].sort((a, b) => (a.date < b.date ? 1 : -1));
+
+        const rows = sorted
+          .filter((t) => {
+            if (!q) return true;
+            return (
+              t.ref.toLowerCase().includes(q) ||
+              t.item.toLowerCase().includes(q) ||
+              t.type.toLowerCase().includes(q) ||
+              t.date.toLowerCase().includes(q)
+            );
+          })
+          .map((t) => {
+            const total = Number(t.qty) * Number(t.price);
+            return `
+              <tr>
+                <td>${t.date}</td>
+                <td>${t.ref}</td>
+                <td>
+                  <span class="pill"><span class="dot ${typeDot(
+                    t.type
+                  )}"></span>${t.type}</span>
+                </td>
+                <td>${t.item}</td>
+                <td>${t.type === "OUT" ? "-" : "+"}${t.qty}</td>
+                <td>${fmtLKR(t.price)}</td>
+                <td>${fmtLKR(total)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        tbody.innerHTML =
+          rows ||
+          `<tr><td colspan="7" style="color:var(--muted);padding:16px;">No transactions found.</td></tr>`;
+
+        updateSummary(sorted);
+      }
+
+      function updateSummary(list) {
+        const today = new Date().toISOString().slice(0, 10);
+
+        const todayIn = list.filter(
+          (t) => t.date === today && t.type === "IN"
+        ).length;
+        const todayOut = list.filter(
+          (t) => t.date === today && t.type === "OUT"
+        ).length;
+
+        const net = list.reduce((sum, t) => {
+          const qty = Number(t.qty);
+          return sum + (t.type === "IN" ? qty : -qty);
+        }, 0);
+
+        const totalVal = list.reduce(
+          (sum, t) => sum + Number(t.qty) * Number(t.price),
+          0
+        );
+
+        document.getElementById("todayIn").textContent = todayIn;
+        document.getElementById("todayOut").textContent = todayOut;
+        document.getElementById("netMove").textContent = net;
+        document.getElementById("totalValue").textContent = fmtLKR(totalVal);
+      }
+
+      // ---------- Modal ----------
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const openModalBtn = document.getElementById("openModalBtn");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const cancelBtn = document.getElementById("cancelBtn");
+
+      function openModal() {
+        modalBackdrop.style.display = "flex";
+
+        // set date = today by default
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        document.getElementById("tDate").value = `${yyyy}-${mm}-${dd}`;
+
+        document.getElementById("tType").focus();
+        calcTotal();
+      }
+      function closeModal() {
+        modalBackdrop.style.display = "none";
+        document.getElementById("txForm").reset();
+      }
+
+      openModalBtn.addEventListener("click", openModal);
+      closeModalBtn.addEventListener("click", closeModal);
+      cancelBtn.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      // Auto total
+      function calcTotal() {
+        const qty = Number(document.getElementById("tQty").value || 0);
+        const price = Number(document.getElementById("tPrice").value || 0);
+        document.getElementById("tTotal").value =
+          qty && price ? fmtLKR(qty * price) : "";
+      }
+      ["tQty", "tPrice"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", calcTotal);
+      });
+
+      // Add Transaction
+      document.getElementById("txForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const newT = {
+          date: document.getElementById("tDate").value,
+          ref: document.getElementById("tRef").value.trim(),
+          type: document.getElementById("tType").value,
+          item: document.getElementById("tItem").value.trim(),
+          qty: Number(document.getElementById("tQty").value),
+          price: Number(document.getElementById("tPrice").value),
+        };
+
+        // Duplicate ref check
+        if (tx.some((t) => t.ref.toLowerCase() === newT.ref.toLowerCase())) {
+          alert("Reference already exists. Please use a unique Ref.");
+          return;
+        }
+
+        tx.unshift(newT);
+        saveTx(tx);
+        renderTx(document.getElementById("searchInput").value);
+        closeModal();
+      });
+
+      // Search
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        renderTx(e.target.value);
+      });
+
+      // Init
+      renderTx();
+    </script>
   </body>
 </html>
