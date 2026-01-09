@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StockFlow — Reports</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+
+    <style>
+      /* Extra UI polish only for reports page */
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .filters .card {
+        padding: 12px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+      .field input,
+      .field select {
+        padding: 12px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        outline: none;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .report-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 14px;
+      }
+      .report-card {
+        grid-column: span 4;
+        position: relative;
+        overflow: hidden;
+      }
+      .report-card::before {
+        content: "";
+        position: absolute;
+        inset: -40px -60px auto auto;
+        width: 180px;
+        height: 180px;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(37, 99, 235, 0.35),
+          transparent 60%
+        );
+        transform: rotate(18deg);
+      }
+      .report-meta {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .report-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+
+      .preview {
+        grid-column: span 12;
+        padding: 0;
+        overflow: hidden;
+      }
+      .preview-head {
+        padding: 14px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .preview-body {
+        padding: 14px;
+      }
+      .mini-kpis {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .mini-kpis .mini {
+        grid-column: span 4;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: rgba(148, 163, 184, 0.08);
+      }
+      .mini .label {
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .mini .value {
+        font-size: 20px;
+        font-weight: 800;
+        margin-top: 6px;
+      }
+
+      @media (max-width: 980px) {
+        .report-card {
+          grid-column: span 6;
+        }
+      }
+      @media (max-width: 680px) {
+        .report-card {
+          grid-column: span 12;
+        }
+        .mini-kpis .mini {
+          grid-column: span 12;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div class="brand-text">
+            <h1>StockFlow</h1>
+            <p>Stock Management UI</p>
+          </div>
+        </div>
+        <nav class="nav">
+          <a data-nav href="index.html"
+            ><span class="label">Dashboard</span
+            ><span class="badge">Home</span></a
+          >
+          <a data-nav href="products.html"
+            ><span class="label">Products</span
+            ><span class="badge">15+</span></a
+          >
+          <a data-nav href="transactions.html"
+            ><span class="label">Stock In/Out</span
+            ><span class="badge">Today</span></a
+          >
+          <a data-nav href="suppliers.html"
+            ><span class="label">Suppliers</span
+            ><span class="badge">15+</span></a
+          >
+          <a data-nav href="reports.html"
+            ><span class="label">Reports</span><span class="badge">PDF</span></a
+          >
+        </nav>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div class="search">
+            <span style="color: var(--muted)">⌕</span>
+            <input
+              id="searchInput"
+              placeholder="Search reports (sales, valuation, reorder)..."
+            />
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="toggleTheme()">🌙 / ☀️</button>
+            <button class="btn primary" id="downloadBtn">⬇ Download PDF</button>
+          </div>
+        </div>
+
+        <div class="page-title">
+          <div>
+            <h2>Reports</h2>
+            <p>
+              Generate client-ready PDF reports with a clean dashboard preview.
+            </p>
+          </div>
+          <div class="pill"><span class="dot ok"></span> Ready</div>
+        </div>
+
+        <!-- Filters -->
+        <section class="filters">
+          <div class="card" style="grid-column: span 3">
+            <div class="field">
+              <label>Report Type</label>
+              <select id="reportType">
+                <option value="all">All</option>
+                <option value="sales">Sales Summary</option>
+                <option value="valuation">Inventory Valuation</option>
+                <option value="reorder">Reorder Report</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 3">
+            <div class="field">
+              <label>From</label>
+              <input id="fromDate" type="date" />
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 3">
+            <div class="field">
+              <label>To</label>
+              <input id="toDate" type="date" />
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 3">
+            <div class="field">
+              <label>Client Name (Optional)</label>
+              <input id="clientName" placeholder="e.g., ABC Hardware" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Report cards -->
+        <section class="report-grid">
+          <div class="card report-card" data-type="sales">
+            <h3>Sales Summary</h3>
+            <div class="stat" id="salesStat">LKR 462,800</div>
+            <div class="report-meta">
+              Best for client overview: total sales, top items, trend.
+            </div>
+            <div class="report-actions">
+              <button class="btn" onclick="selectReport('sales')">
+                Preview
+              </button>
+              <button class="btn primary" onclick="downloadPDF('sales')">
+                Download PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="card report-card" data-type="valuation">
+            <h3>Inventory Valuation</h3>
+            <div class="stat" id="valStat">LKR 1,280,000</div>
+            <div class="report-meta">
+              Shows stock value based on average cost (demo data).
+            </div>
+            <div class="report-actions">
+              <button class="btn" onclick="selectReport('valuation')">
+                Preview
+              </button>
+              <button class="btn primary" onclick="downloadPDF('valuation')">
+                Download PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="card report-card" data-type="reorder">
+            <h3>Reorder Report</h3>
+            <div class="stat" id="reorderStat">6 Items</div>
+            <div class="report-meta">
+              Lists low-stock items with suggested order quantities.
+            </div>
+            <div class="report-actions">
+              <button class="btn" onclick="selectReport('reorder')">
+                Preview
+              </button>
+              <button class="btn primary" onclick="downloadPDF('reorder')">
+                Download PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Preview -->
+          <div class="card preview">
+            <div class="preview-head">
+              <div>
+                <h3 style="margin: 0">Report Preview</h3>
+                <div
+                  style="color: var(--muted); font-size: 13px; margin-top: 4px"
+                >
+                  Selected: <b id="selectedLabel">Reorder Report</b>
+                </div>
+              </div>
+              <div class="pill"><span class="dot mid"></span> Demo Preview</div>
+            </div>
+
+            <div class="preview-body">
+              <div class="mini-kpis">
+                <div class="mini">
+                  <div class="label">Period</div>
+                  <div class="value" id="periodLabel">Jan 2026</div>
+                </div>
+                <div class="mini">
+                  <div class="label">Client</div>
+                  <div class="value" id="clientLabel">—</div>
+                </div>
+                <div class="mini">
+                  <div class="label">Generated</div>
+                  <div class="value" id="genLabel">Today</div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table id="previewTable">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>SKU</th>
+                      <th>Qty</th>
+                      <th>Min</th>
+                      <th>Suggested Order</th>
+                    </tr>
+                  </thead>
+                  <tbody id="previewBody">
+                    <tr>
+                      <td>White Cement 50kg</td>
+                      <td>CEM-50-W</td>
+                      <td>7</td>
+                      <td>25</td>
+                      <td>30</td>
+                    </tr>
+                    <tr>
+                      <td>PVC Pipe 2 inch</td>
+                      <td>PVC-2IN</td>
+                      <td>11</td>
+                      <td>30</td>
+                      <td>40</td>
+                    </tr>
+                    <tr>
+                      <td>LED Bulb 12W</td>
+                      <td>LED-12W</td>
+                      <td>9</td>
+                      <td>40</td>
+                      <td>60</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div
+                style="
+                  margin-top: 12px;
+                  color: var(--muted);
+                  font-size: 13px;
+                  line-height: 1.5;
+                "
+              >
+                Tip: This is a UI demo. The PDF includes the same data with a
+                clean printable layout.
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="assets/app.js"></script>
+
+    <!-- jsPDF CDN (for PDF download) -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+    <script>
+      // ---------- Demo datasets ----------
+      const data = {
+        sales: {
+          title: "Sales Summary",
+          kpis: [
+            ["Total Sales", "LKR 462,800"],
+            ["Invoices", "128"],
+            ["Top Category", "Building Materials"],
+          ],
+          rows: [
+            ["White Cement 50kg", "CEM-50-W", "48", "LKR 3,250", "LKR 156,000"],
+            ["Grey Cement 50kg", "CEM-50-G", "62", "LKR 2,950", "LKR 182,900"],
+            ["LED Bulb 12W", "LED-12W", "180", "LKR 420", "LKR 75,600"],
+            ["PVC Pipe 2 inch", "PVC-2IN", "55", "LKR 1,150", "LKR 63,250"],
+          ],
+          cols: ["Item", "SKU", "Qty Sold", "Unit Price", "Revenue"],
+        },
+        valuation: {
+          title: "Inventory Valuation",
+          kpis: [
+            ["Stock Value", "LKR 1,280,000"],
+            ["Products", "42"],
+            ["Low Stock", "6"],
+          ],
+          rows: [
+            ["White Cement 50kg", "CEM-50-W", "7", "LKR 3,050", "LKR 21,350"],
+            ["Grey Cement 50kg", "CEM-50-G", "38", "LKR 2,700", "LKR 102,600"],
+            [
+              "Copper Wire 1.5mm (10m)",
+              "EL-CW15",
+              "22",
+              "LKR 1,250",
+              "LKR 27,500",
+            ],
+            ["Wall Putty 20kg", "PAINT-PUT20", "19", "LKR 2,150", "LKR 40,850"],
+          ],
+          cols: ["Item", "SKU", "Qty", "Avg Cost", "Value"],
+        },
+        reorder: {
+          title: "Reorder Report",
+          kpis: [
+            ["Reorder Items", "6"],
+            ["Urgent", "3"],
+            ["Suggested Orders", "130"],
+          ],
+          rows: [
+            ["White Cement 50kg", "CEM-50-W", "7", "25", "30"],
+            ["PVC Pipe 2 inch", "PVC-2IN", "11", "30", "40"],
+            ["LED Bulb 12W", "LED-12W", "9", "40", "60"],
+            ["Safety Gloves (Pair)", "SAFE-GLV", "6", "20", "30"],
+          ],
+          cols: ["Item", "SKU", "Qty", "Min", "Suggested Order"],
+        },
+      };
+
+      let selected = "reorder";
+
+      // ---------- Helpers ----------
+      function setDefaultDates() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        const today = `${yyyy}-${mm}-${dd}`;
+
+        const from = document.getElementById("fromDate");
+        const to = document.getElementById("toDate");
+        if (!from.value) from.value = `${yyyy}-${mm}-01`;
+        if (!to.value) to.value = today;
+      }
+
+      function updatePreview(metaOnly = false) {
+        const client =
+          document.getElementById("clientName").value.trim() || "—";
+        const from = document.getElementById("fromDate").value;
+        const to = document.getElementById("toDate").value;
+
+        document.getElementById("clientLabel").textContent = client;
+        document.getElementById("periodLabel").textContent =
+          from && to ? `${from} → ${to}` : "—";
+        document.getElementById("genLabel").textContent =
+          new Date().toLocaleDateString();
+
+        const pack = data[selected];
+        document.getElementById("selectedLabel").textContent = pack.title;
+
+        if (metaOnly) return;
+
+        // table
+        const table = document.getElementById("previewTable");
+        table.querySelector("thead").innerHTML = `<tr>${pack.cols
+          .map((c) => `<th>${c}</th>`)
+          .join("")}</tr>`;
+
+        document.getElementById("previewBody").innerHTML = pack.rows
+          .map((r) => `<tr>${r.map((v) => `<td>${v}</td>`).join("")}</tr>`)
+          .join("");
+      }
+
+      function selectReport(type) {
+        selected = type;
+        updatePreview(false);
+      }
+
+      // ---------- Filter cards on dropdown/search ----------
+      function applyFilters() {
+        const type = document.getElementById("reportType").value;
+        const q = document
+          .getElementById("searchInput")
+          .value.trim()
+          .toLowerCase();
+
+        document.querySelectorAll(".report-card").forEach((card) => {
+          const t = card.getAttribute("data-type");
+          const title = card.querySelector("h3").textContent.toLowerCase();
+
+          const matchType = type === "all" ? true : t === type;
+          const matchQuery = q ? title.includes(q) : true;
+
+          card.style.display = matchType && matchQuery ? "" : "none";
+        });
+      }
+
+      // ---------- PDF Generation ----------
+      async function downloadPDF(type = selected) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: "pt", format: "a4" });
+
+        const client =
+          document.getElementById("clientName").value.trim() || "—";
+        const from = document.getElementById("fromDate").value || "—";
+        const to = document.getElementById("toDate").value || "—";
+
+        const pack = data[type];
+
+        // Header
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(18);
+        doc.text("StockFlow", 40, 52);
+
+        doc.setFontSize(14);
+        doc.text(pack.title, 40, 78);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        doc.text(`Client: ${client}`, 40, 102);
+        doc.text(`Period: ${from} to ${to}`, 40, 120);
+        doc.text(`Generated: ${new Date().toLocaleString()}`, 40, 138);
+
+        // KPIs
+        let y = 168;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.text("Highlights", 40, y);
+        y += 14;
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        pack.kpis.forEach(([k, v]) => {
+          doc.text(`${k}: ${v}`, 40, y);
+          y += 16;
+        });
+
+        // Table
+        y += 10;
+        doc.setFont("helvetica", "bold");
+        doc.text("Details", 40, y);
+        y += 14;
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+
+        // Simple table drawing (no plugin)
+        const startX = 40;
+        const colCount = pack.cols.length;
+        const tableWidth = 515; // approx width inside A4 margins
+        const colW = tableWidth / colCount;
+        const rowH = 18;
+
+        // Header row
+        doc.setFont("helvetica", "bold");
+        pack.cols.forEach((c, i) => {
+          doc.text(String(c), startX + i * colW + 4, y);
+        });
+        y += 10;
+        doc.setLineWidth(0.5);
+        doc.line(startX, y, startX + tableWidth, y);
+        y += 12;
+
+        // Body rows
+        doc.setFont("helvetica", "normal");
+        pack.rows.forEach((r) => {
+          if (y > 760) {
+            doc.addPage();
+            y = 60;
+          }
+          r.forEach((cell, i) => {
+            const text = String(cell);
+            doc.text(text, startX + i * colW + 4, y);
+          });
+          y += rowH;
+        });
+
+        // Footer
+        doc.setFontSize(9);
+        doc.text(
+          "Demo PDF generated from StockFlow UI (HTML/CSS/JS).",
+          40,
+          820
+        );
+
+        const fileName = `StockFlow_${pack.title.replace(/\s+/g, "_")}.pdf`;
+        doc.save(fileName);
+      }
+
+      // top download button uses selected report
+      document
+        .getElementById("downloadBtn")
+        .addEventListener("click", () => downloadPDF(selected));
+
+      // change preview meta live
+      ["clientName", "fromDate", "toDate"].forEach((id) => {
+        document
+          .getElementById(id)
+          .addEventListener("input", () => updatePreview(true));
+      });
+
+      // filters
+      document
+        .getElementById("reportType")
+        .addEventListener("change", applyFilters);
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", applyFilters);
+
+      // init
+      setDefaultDates();
+      updatePreview(false);
+      applyFilters();
+
+      // expose functions for buttons
+      window.selectReport = selectReport;
+      window.downloadPDF = downloadPDF;
+    </script>
+  </body>
+</html>

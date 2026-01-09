@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StockFlow — Dashboard</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div class="brand-text">
+            <h1>StockFlow</h1>
+            <p>Stock Management UI</p>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Sidebar Navigation">
+          <a data-nav href="index.html"
+            ><span class="label">Dashboard</span>
+            <span class="badge">Home</span></a
+          >
+          <a data-nav href="products.html"
+            ><span class="label">Products</span>
+            <span class="badge">42</span></a
+          >
+          <a data-nav href="transactions.html"
+            ><span class="label">Stock In/Out</span>
+            <span class="badge">Today</span></a
+          >
+          <a data-nav href="suppliers.html"
+            ><span class="label">Suppliers</span>
+            <span class="badge">8</span></a
+          >
+          <a data-nav href="reports.html"
+            ><span class="label">Reports</span>
+            <span class="badge">PDF</span></a
+          >
+        </nav>
+
+        <div style="margin-top: 18px" class="card">
+          <h3>Quick Tip</h3>
+          <div style="color: var(--muted); font-size: 13px; line-height: 1.5">
+            Use the Day/Night toggle to show clients how the UI adapts for
+            different environments.
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div class="search">
+            <span style="color: var(--muted)">⌕</span>
+            <input placeholder="Search products, suppliers, invoices..." />
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="toggleTheme()">🌙 / ☀️</button>
+            <button class="btn primary">+ Add Stock</button>
+          </div>
+        </div>
+
+        <div class="page-title">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Overview of inventory, sales movement, and low stock alerts.</p>
+          </div>
+          <div class="pill"><span class="dot mid"></span> Live Dummy Data</div>
+        </div>
+
+        <section class="grid">
+          <div class="card" style="grid-column: span 3">
+            <h3>Total Products</h3>
+            <div class="kpi">
+              <div class="stat">42</div>
+              <span class="delta good">+4 this week</span>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 3">
+            <h3>Stock Value</h3>
+            <div class="kpi">
+              <div class="stat">LKR 1.28M</div>
+              <span class="delta good">+6.2%</span>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 3">
+            <h3>Low Stock Items</h3>
+            <div class="kpi">
+              <div class="stat">6</div>
+              <span class="delta bad">Needs reorder</span>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 3">
+            <h3>Today Transactions</h3>
+            <div class="kpi">
+              <div class="stat">18</div>
+              <span class="delta good">Smooth</span>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 7">
+            <h3>Top Moving Categories</h3>
+
+            <div class="bars">
+              <div class="bar-row">
+                <span>Building Materials</span><span>78%</span>
+              </div>
+              <div class="bar"><div style="width: 78%"></div></div>
+
+              <div class="bar-row"><span>Electrical</span><span>61%</span></div>
+              <div class="bar"><div style="width: 61%"></div></div>
+
+              <div class="bar-row"><span>Plumbing</span><span>45%</span></div>
+              <div class="bar"><div style="width: 45%"></div></div>
+
+              <div class="bar-row"><span>Tools</span><span>32%</span></div>
+              <div class="bar"><div style="width: 32%"></div></div>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 5">
+            <h3>Low Stock Alerts</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>SKU</th>
+                    <th>Qty</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>White Cement 50kg</td>
+                    <td>CEM-50-W</td>
+                    <td>7</td>
+                    <td>
+                      <span class="pill"><span class="dot low"></span>Low</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>PVC Pipe 2 inch</td>
+                    <td>PVC-2IN</td>
+                    <td>11</td>
+                    <td>
+                      <span class="pill"><span class="dot low"></span>Low</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>LED Bulb 12W</td>
+                    <td>LED-12W</td>
+                    <td>9</td>
+                    <td>
+                      <span class="pill"><span class="dot low"></span>Low</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Paint Roller 4"</td>
+                    <td>TOOL-R4</td>
+                    <td>14</td>
+                    <td>
+                      <span class="pill"
+                        ><span class="dot mid"></span>Medium</span
+                      >
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 12">
+            <h3>Recent Activity</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>By</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>2026-01-10</td>
+                    <td>
+                      <span class="pill"><span class="dot ok"></span>IN</span>
+                    </td>
+                    <td>White Cement 50kg</td>
+                    <td>+30</td>
+                    <td>Admin</td>
+                    <td>Supplier delivery</td>
+                  </tr>
+                  <tr>
+                    <td>2026-01-10</td>
+                    <td>
+                      <span class="pill"><span class="dot mid"></span>OUT</span>
+                    </td>
+                    <td>LED Bulb 12W</td>
+                    <td>-6</td>
+                    <td>Cashier</td>
+                    <td>Invoice #1042</td>
+                  </tr>
+                  <tr>
+                    <td>2026-01-09</td>
+                    <td>
+                      <span class="pill"><span class="dot ok"></span>IN</span>
+                    </td>
+                    <td>PVC Pipe 2 inch</td>
+                    <td>+50</td>
+                    <td>Store</td>
+                    <td>Restock</td>
+                  </tr>
+                  <tr>
+                    <td>2026-01-09</td>
+                    <td>
+                      <span class="pill"><span class="dot mid"></span>OUT</span>
+                    </td>
+                    <td>Paint Roller 4"</td>
+                    <td>-4</td>
+                    <td>Cashier</td>
+                    <td>Walk-in sale</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="assets/app.js"></script>
+  </body>
+</html>

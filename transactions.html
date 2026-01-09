@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StockFlow — Stock In/Out</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div class="brand-text">
+            <h1>StockFlow</h1>
+            <p>Stock Management UI</p>
+          </div>
+        </div>
+        <nav class="nav">
+          <a data-nav href="index.html"
+            ><span class="label">Dashboard</span>
+            <span class="badge">Home</span></a
+          >
+          <a data-nav href="products.html"
+            ><span class="label">Products</span>
+            <span class="badge">42</span></a
+          >
+          <a data-nav href="transactions.html"
+            ><span class="label">Stock In/Out</span>
+            <span class="badge">Today</span></a
+          >
+          <a data-nav href="suppliers.html"
+            ><span class="label">Suppliers</span>
+            <span class="badge">8</span></a
+          >
+          <a data-nav href="reports.html"
+            ><span class="label">Reports</span>
+            <span class="badge">PDF</span></a
+          >
+        </nav>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div class="search">
+            <span style="color: var(--muted)">⌕</span
+            ><input placeholder="Search invoices, GRN, product..." />
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="toggleTheme()">🌙 / ☀️</button>
+            <button class="btn primary">+ New Transaction</button>
+          </div>
+        </div>
+
+        <div class="page-title">
+          <div>
+            <h2>Stock In / Out</h2>
+            <p>Track stock movement with invoice/GRN references.</p>
+          </div>
+          <div class="pill"><span class="dot mid"></span> Mixed</div>
+        </div>
+
+        <section class="grid">
+          <div class="card" style="grid-column: span 12">
+            <h3>Transactions (Dummy)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Ref</th>
+                    <th>Type</th>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>2026-01-10</td>
+                    <td>GRN-0091</td>
+                    <td>
+                      <span class="pill"><span class="dot ok"></span>IN</span>
+                    </td>
+                    <td>White Cement 50kg</td>
+                    <td>30</td>
+                    <td>LKR 3,050</td>
+                    <td>LKR 91,500</td>
+                  </tr>
+                  <tr>
+                    <td>2026-01-10</td>
+                    <td>INV-1042</td>
+                    <td>
+                      <span class="pill"><span class="dot mid"></span>OUT</span>
+                    </td>
+                    <td>LED Bulb 12W</td>
+                    <td>6</td>
+                    <td>LKR 420</td>
+                    <td>LKR 2,520</td>
+                  </tr>
+                  <tr>
+                    <td>2026-01-09</td>
+                    <td>GRN-0090</td>
+                    <td>
+                      <span class="pill"><span class="dot ok"></span>IN</span>
+                    </td>
+                    <td>PVC Pipe 2 inch</td>
+                    <td>50</td>
+                    <td>LKR 1,050</td>
+                    <td>LKR 52,500</td>
+                  </tr>
+                  <tr>
+                    <td>2026-01-09</td>
+                    <td>INV-1041</td>
+                    <td>
+                      <span class="pill"><span class="dot mid"></span>OUT</span>
+                    </td>
+                    <td>Paint Roller 4"</td>
+                    <td>4</td>
+                    <td>LKR 780</td>
+                    <td>LKR 3,120</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="assets/app.js"></script>
+  </body>
+</html>

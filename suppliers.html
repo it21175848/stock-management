@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StockFlow — Suppliers</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+
+    <style>
+      /* modal css (only for this page) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 999;
+      }
+      .modal {
+        width: min(760px, 100%);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .modal-head h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .modal-head p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .icon-btn {
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 8px 10px;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .field {
+        grid-column: span 6;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field.full {
+        grid-column: span 12;
+      }
+      label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+      input,
+      select {
+        padding: 12px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        outline: none;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .modal-actions {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+      @media (max-width: 680px) {
+        .field {
+          grid-column: span 12;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div class="brand-text">
+            <h1>StockFlow</h1>
+            <p>Stock Management UI</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a data-nav href="index.html"
+            ><span class="label">Dashboard</span>
+            <span class="badge">Home</span></a
+          >
+          <a data-nav href="products.html"
+            ><span class="label">Products</span>
+            <span class="badge">15+</span></a
+          >
+          <a data-nav href="transactions.html"
+            ><span class="label">Stock In/Out</span>
+            <span class="badge">Today</span></a
+          >
+          <a data-nav href="suppliers.html"
+            ><span class="label">Suppliers</span>
+            <span class="badge">15+</span></a
+          >
+          <a data-nav href="reports.html"
+            ><span class="label">Reports</span>
+            <span class="badge">PDF</span></a
+          >
+        </nav>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div class="search">
+            <span style="color: var(--muted)">⌕</span>
+            <input
+              id="searchInput"
+              placeholder="Search supplier name, city, phone..."
+            />
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="toggleTheme()">🌙 / ☀️</button>
+            <button class="btn primary" id="openModalBtn">
+              + New Supplier
+            </button>
+          </div>
+        </div>
+
+        <div class="page-title">
+          <div>
+            <h2>Suppliers</h2>
+            <p>Contacts, lead times, and payment status (dummy + add new).</p>
+          </div>
+          <div class="pill"><span class="dot ok"></span> Verified</div>
+        </div>
+
+        <section class="grid">
+          <div class="card" style="grid-column: span 12">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+              "
+            >
+              <h3 style="margin: 0">Supplier Directory</h3>
+              <div class="pill">
+                <span class="dot mid"></span> Saved in browser
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-top: 10px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Supplier</th>
+                    <th>City</th>
+                    <th>Phone</th>
+                    <th>Lead Time</th>
+                    <th>Last Delivery</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal -->
+    <div
+      class="modal-backdrop"
+      id="modalBackdrop"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <h3>Add New Supplier</h3>
+            <p>Fill the details and click “Add Supplier”.</p>
+          </div>
+          <button class="icon-btn" id="closeModalBtn" title="Close">✕</button>
+        </div>
+
+        <form id="supplierForm">
+          <div class="form-grid">
+            <div class="field full">
+              <label>Supplier Name</label>
+              <input
+                id="sName"
+                required
+                placeholder="e.g., BuildMart Distributors"
+              />
+            </div>
+
+            <div class="field">
+              <label>City</label>
+              <input id="sCity" required placeholder="e.g., Colombo" />
+            </div>
+
+            <div class="field">
+              <label>Phone</label>
+              <input id="sPhone" required placeholder="e.g., +94 77 123 4567" />
+            </div>
+
+            <div class="field">
+              <label>Lead Time</label>
+              <select id="sLead" required>
+                <option value="">Select...</option>
+                <option>1–2 days</option>
+                <option>2–3 days</option>
+                <option>3–5 days</option>
+                <option>4–6 days</option>
+                <option>5–7 days</option>
+                <option>7–10 days</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Last Delivery</label>
+              <input id="sLast" type="date" required />
+            </div>
+
+            <div class="field full">
+              <label>Status</label>
+              <select id="sStatus" required>
+                <option value="">Select...</option>
+                <option value="Active">Active</option>
+                <option value="On Track">On Track</option>
+                <option value="Pending">Pending</option>
+                <option value="Blocked">Blocked</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn" id="cancelBtn">Cancel</button>
+            <button type="submit" class="btn primary">Add Supplier</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="assets/app.js"></script>
+
+    <script>
+      // --- Dummy 15 suppliers ---
+      const defaultSuppliers = [
+        {
+          name: "BuildMart Distributors",
+          city: "Colombo",
+          phone: "+94 77 123 4567",
+          lead: "2–3 days",
+          last: "2026-01-10",
+          status: "Active",
+        },
+        {
+          name: "Lanka Electricals",
+          city: "Kandy",
+          phone: "+94 71 555 1212",
+          lead: "3–5 days",
+          last: "2026-01-08",
+          status: "On Track",
+        },
+        {
+          name: "PlumbPro Pvt Ltd",
+          city: "Galle",
+          phone: "+94 76 222 8899",
+          lead: "4–6 days",
+          last: "2026-01-06",
+          status: "On Track",
+        },
+        {
+          name: "ToolZone Traders",
+          city: "Jaffna",
+          phone: "+94 75 989 0001",
+          lead: "5–7 days",
+          last: "2026-01-03",
+          status: "Pending",
+        },
+
+        {
+          name: "Ceylon Cement Supply",
+          city: "Negombo",
+          phone: "+94 78 222 1100",
+          lead: "2–3 days",
+          last: "2026-01-07",
+          status: "Active",
+        },
+        {
+          name: "Urban Paint House",
+          city: "Colombo",
+          phone: "+94 77 888 0909",
+          lead: "1–2 days",
+          last: "2026-01-09",
+          status: "Active",
+        },
+        {
+          name: "Metro Hardware Hub",
+          city: "Kurunegala",
+          phone: "+94 72 111 2323",
+          lead: "3–5 days",
+          last: "2026-01-05",
+          status: "On Track",
+        },
+        {
+          name: "BrightLight Electrical",
+          city: "Matara",
+          phone: "+94 70 404 9090",
+          lead: "4–6 days",
+          last: "2026-01-04",
+          status: "Pending",
+        },
+
+        {
+          name: "Southern Plumbing Stores",
+          city: "Galle",
+          phone: "+94 76 333 1212",
+          lead: "3–5 days",
+          last: "2026-01-02",
+          status: "On Track",
+        },
+        {
+          name: "Northern Tools & Co",
+          city: "Jaffna",
+          phone: "+94 75 222 6677",
+          lead: "5–7 days",
+          last: "2025-12-30",
+          status: "Pending",
+        },
+        {
+          name: "Safeguard PPE Lanka",
+          city: "Colombo",
+          phone: "+94 77 909 1212",
+          lead: "2–3 days",
+          last: "2026-01-01",
+          status: "Active",
+        },
+        {
+          name: "Prime Wire & Cable",
+          city: "Kandy",
+          phone: "+94 71 400 8787",
+          lead: "3–5 days",
+          last: "2026-01-06",
+          status: "On Track",
+        },
+
+        {
+          name: "Rapid Delivery Traders",
+          city: "Batticaloa",
+          phone: "+94 74 101 3030",
+          lead: "7–10 days",
+          last: "2025-12-28",
+          status: "Pending",
+        },
+        {
+          name: "Island Building Materials",
+          city: "Anuradhapura",
+          phone: "+94 78 700 4545",
+          lead: "4–6 days",
+          last: "2025-12-31",
+          status: "On Track",
+        },
+        {
+          name: "GreenCity Suppliers",
+          city: "Kegalle",
+          phone: "+94 77 606 8899",
+          lead: "3–5 days",
+          last: "2026-01-08",
+          status: "Active",
+        },
+      ];
+
+      const LS_KEY = "stockflow_suppliers";
+
+      function loadSuppliers() {
+        const saved = localStorage.getItem(LS_KEY);
+        return saved ? JSON.parse(saved) : defaultSuppliers;
+      }
+
+      function saveSuppliers(list) {
+        localStorage.setItem(LS_KEY, JSON.stringify(list));
+      }
+
+      function statusDot(status) {
+        if (status === "Active") return "ok";
+        if (status === "On Track") return "mid";
+        return "low"; // Pending / Blocked
+      }
+
+      let suppliers = loadSuppliers();
+
+      function renderSuppliers(filter = "") {
+        const tbody = document.getElementById("suppliersBody");
+        const q = filter.trim().toLowerCase();
+
+        const rows = suppliers
+          .filter((s) => {
+            if (!q) return true;
+            return (
+              s.name.toLowerCase().includes(q) ||
+              s.city.toLowerCase().includes(q) ||
+              s.phone.toLowerCase().includes(q) ||
+              s.status.toLowerCase().includes(q)
+            );
+          })
+          .map((s) => {
+            const dot = statusDot(s.status);
+            return `
+              <tr>
+                <td>${s.name}</td>
+                <td>${s.city}</td>
+                <td>${s.phone}</td>
+                <td>${s.lead}</td>
+                <td>${s.last}</td>
+                <td>
+                  <span class="pill"><span class="dot ${dot}"></span>${s.status}</span>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        tbody.innerHTML =
+          rows ||
+          `<tr><td colspan="6" style="color:var(--muted);padding:16px;">No suppliers found.</td></tr>`;
+      }
+
+      // Modal controls
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const openModalBtn = document.getElementById("openModalBtn");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const cancelBtn = document.getElementById("cancelBtn");
+
+      function openModal() {
+        modalBackdrop.style.display = "flex";
+        // default date = today if empty
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const today = `${yyyy}-${mm}-${dd}`;
+        const last = document.getElementById("sLast");
+        if (!last.value) last.value = today;
+
+        document.getElementById("sName").focus();
+      }
+
+      function closeModal() {
+        modalBackdrop.style.display = "none";
+        document.getElementById("supplierForm").reset();
+      }
+
+      openModalBtn.addEventListener("click", openModal);
+      closeModalBtn.addEventListener("click", closeModal);
+      cancelBtn.addEventListener("click", closeModal);
+
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      // Add supplier
+      document
+        .getElementById("supplierForm")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+
+          const newS = {
+            name: document.getElementById("sName").value.trim(),
+            city: document.getElementById("sCity").value.trim(),
+            phone: document.getElementById("sPhone").value.trim(),
+            lead: document.getElementById("sLead").value,
+            last: document.getElementById("sLast").value,
+            status: document.getElementById("sStatus").value,
+          };
+
+          // duplicate check (name + city)
+          const exists = suppliers.some(
+            (s) =>
+              s.name.toLowerCase() === newS.name.toLowerCase() &&
+              s.city.toLowerCase() === newS.city.toLowerCase()
+          );
+          if (exists) {
+            alert("This supplier already exists (same name + city).");
+            return;
+          }
+
+          suppliers.unshift(newS);
+          saveSuppliers(suppliers);
+          renderSuppliers(document.getElementById("searchInput").value);
+          closeModal();
+        });
+
+      // Search
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        renderSuppliers(e.target.value);
+      });
+
+      // First render
+      renderSuppliers();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StockFlow — Products</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <style>
+      /* modal (small extra css only for this page) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 999;
+      }
+      .modal {
+        width: min(720px, 100%);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .modal-head h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .modal-head p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .icon-btn {
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 8px 10px;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .field {
+        grid-column: span 6;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field.full {
+        grid-column: span 12;
+      }
+      label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+      input,
+      select {
+        padding: 12px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        outline: none;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .modal-actions {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+      @media (max-width: 680px) {
+        .field {
+          grid-column: span 12;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div class="brand-text">
+            <h1>StockFlow</h1>
+            <p>Stock Management UI</p>
+          </div>
+        </div>
+        <nav class="nav">
+          <a data-nav href="index.html"
+            ><span class="label">Dashboard</span>
+            <span class="badge">Home</span></a
+          >
+          <a data-nav href="products.html"
+            ><span class="label">Products</span>
+            <span class="badge">15+</span></a
+          >
+          <a data-nav href="transactions.html"
+            ><span class="label">Stock In/Out</span>
+            <span class="badge">Today</span></a
+          >
+          <a data-nav href="suppliers.html"
+            ><span class="label">Suppliers</span>
+            <span class="badge">8</span></a
+          >
+          <a data-nav href="reports.html"
+            ><span class="label">Reports</span>
+            <span class="badge">PDF</span></a
+          >
+        </nav>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div class="search">
+            <span style="color: var(--muted)">⌕</span>
+            <input
+              id="searchInput"
+              placeholder="Search products by name / SKU..."
+            />
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="toggleTheme()">🌙 / ☀️</button>
+            <button class="btn primary" id="openModalBtn">+ New Product</button>
+          </div>
+        </div>
+
+        <div class="page-title">
+          <div>
+            <h2>Products</h2>
+            <p>Manage catalog items, prices, and reorder levels.</p>
+          </div>
+          <div class="pill"><span class="dot ok"></span> Active</div>
+        </div>
+
+        <section class="grid">
+          <div class="card" style="grid-column: span 12">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+              "
+            >
+              <h3 style="margin: 0">Product List</h3>
+              <div class="pill">
+                <span class="dot mid"></span> Saved in browser
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-top: 10px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Reorder</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="productsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal -->
+    <div
+      class="modal-backdrop"
+      id="modalBackdrop"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <h3>Add New Product</h3>
+            <p>Fill the details and click “Add Product”.</p>
+          </div>
+          <button class="icon-btn" id="closeModalBtn" title="Close">✕</button>
+        </div>
+
+        <form id="productForm">
+          <div class="form-grid">
+            <div class="field full">
+              <label>Product Name</label>
+              <input id="pName" required placeholder="e.g., Cement 50kg" />
+            </div>
+
+            <div class="field">
+              <label>SKU</label>
+              <input id="pSku" required placeholder="e.g., CEM-50-G" />
+            </div>
+
+            <div class="field">
+              <label>Category</label>
+              <select id="pCat" required>
+                <option value="">Select...</option>
+                <option>Building</option>
+                <option>Electrical</option>
+                <option>Plumbing</option>
+                <option>Tools</option>
+                <option>Paint</option>
+                <option>Safety</option>
+                <option>Hardware</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Price (LKR)</label>
+              <input
+                id="pPrice"
+                type="number"
+                min="0"
+                required
+                placeholder="e.g., 3250"
+              />
+            </div>
+
+            <div class="field">
+              <label>Quantity</label>
+              <input
+                id="pQty"
+                type="number"
+                min="0"
+                required
+                placeholder="e.g., 25"
+              />
+            </div>
+
+            <div class="field">
+              <label>Reorder Level</label>
+              <input
+                id="pReorder"
+                type="number"
+                min="0"
+                required
+                placeholder="e.g., 20"
+              />
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn" id="cancelBtn">Cancel</button>
+            <button type="submit" class="btn primary">Add Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="assets/app.js"></script>
+    <script>
+      // --- Dummy 15 products ---
+      const defaultProducts = [
+        {
+          name: "White Cement 50kg",
+          sku: "CEM-50-W",
+          cat: "Building",
+          price: 3250,
+          qty: 7,
+          reorder: 25,
+        },
+        {
+          name: "Grey Cement 50kg",
+          sku: "CEM-50-G",
+          cat: "Building",
+          price: 2950,
+          qty: 38,
+          reorder: 20,
+        },
+        {
+          name: "PVC Pipe 2 inch",
+          sku: "PVC-2IN",
+          cat: "Plumbing",
+          price: 1150,
+          qty: 11,
+          reorder: 30,
+        },
+        {
+          name: "LED Bulb 12W",
+          sku: "LED-12W",
+          cat: "Electrical",
+          price: 420,
+          qty: 9,
+          reorder: 40,
+        },
+        {
+          name: 'Paint Roller 4"',
+          sku: "TOOL-R4",
+          cat: "Tools",
+          price: 780,
+          qty: 14,
+          reorder: 10,
+        },
+
+        {
+          name: "Switch 1-Gang",
+          sku: "EL-SW1",
+          cat: "Electrical",
+          price: 260,
+          qty: 55,
+          reorder: 20,
+        },
+        {
+          name: "Copper Wire 1.5mm (10m)",
+          sku: "EL-CW15",
+          cat: "Electrical",
+          price: 1450,
+          qty: 22,
+          reorder: 15,
+        },
+        {
+          name: "PVC Elbow 2 inch",
+          sku: "PVC-EL2",
+          cat: "Plumbing",
+          price: 180,
+          qty: 16,
+          reorder: 25,
+        },
+        {
+          name: "Teflon Tape",
+          sku: "PL-TEF",
+          cat: "Plumbing",
+          price: 120,
+          qty: 48,
+          reorder: 30,
+        },
+        {
+          name: "Hammer 16oz",
+          sku: "TOOL-H16",
+          cat: "Tools",
+          price: 1650,
+          qty: 12,
+          reorder: 10,
+        },
+
+        {
+          name: "Safety Gloves (Pair)",
+          sku: "SAFE-GLV",
+          cat: "Safety",
+          price: 390,
+          qty: 6,
+          reorder: 20,
+        },
+        {
+          name: "Nails 2 inch (1kg)",
+          sku: "HARD-N2",
+          cat: "Hardware",
+          price: 680,
+          qty: 27,
+          reorder: 20,
+        },
+        {
+          name: "Screwdriver Set (6pcs)",
+          sku: "TOOL-SD6",
+          cat: "Tools",
+          price: 2200,
+          qty: 8,
+          reorder: 12,
+        },
+        {
+          name: "Wall Putty 20kg",
+          sku: "PAINT-PUT20",
+          cat: "Paint",
+          price: 2450,
+          qty: 19,
+          reorder: 15,
+        },
+        {
+          name: "Primer 1L",
+          sku: "PAINT-PRI1",
+          cat: "Paint",
+          price: 1350,
+          qty: 9,
+          reorder: 15,
+        },
+      ];
+
+      const LS_KEY = "stockflow_products";
+
+      function loadProducts() {
+        const saved = localStorage.getItem(LS_KEY);
+        return saved ? JSON.parse(saved) : defaultProducts;
+      }
+
+      function saveProducts(list) {
+        localStorage.setItem(LS_KEY, JSON.stringify(list));
+      }
+
+      function statusFor(qty, reorder) {
+        if (qty <= reorder * 0.5) return { text: "Low", cls: "low" };
+        if (qty < reorder) return { text: "Medium", cls: "mid" };
+        return { text: "OK", cls: "ok" };
+      }
+
+      function formatLKR(n) {
+        return "LKR " + Number(n).toLocaleString("en-LK");
+      }
+
+      let products = loadProducts();
+
+      function renderProducts(filter = "") {
+        const tbody = document.getElementById("productsBody");
+        const q = filter.trim().toLowerCase();
+
+        const rows = products
+          .filter((p) => {
+            if (!q) return true;
+            return (
+              p.name.toLowerCase().includes(q) ||
+              p.sku.toLowerCase().includes(q) ||
+              p.cat.toLowerCase().includes(q)
+            );
+          })
+          .map((p) => {
+            const st = statusFor(Number(p.qty), Number(p.reorder));
+            return `
+              <tr>
+                <td>${p.name}</td>
+                <td>${p.sku}</td>
+                <td>${p.cat}</td>
+                <td>${formatLKR(p.price)}</td>
+                <td>${p.qty}</td>
+                <td>${p.reorder}</td>
+                <td>
+                  <span class="pill">
+                    <span class="dot ${st.cls}"></span>${st.text}
+                  </span>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        tbody.innerHTML =
+          rows ||
+          `<tr><td colspan="7" style="color:var(--muted);padding:16px;">No products found.</td></tr>`;
+      }
+
+      // Modal controls
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const openModalBtn = document.getElementById("openModalBtn");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const cancelBtn = document.getElementById("cancelBtn");
+
+      function openModal() {
+        modalBackdrop.style.display = "flex";
+        document.getElementById("pName").focus();
+      }
+      function closeModal() {
+        modalBackdrop.style.display = "none";
+        document.getElementById("productForm").reset();
+      }
+
+      openModalBtn.addEventListener("click", openModal);
+      closeModalBtn.addEventListener("click", closeModal);
+      cancelBtn.addEventListener("click", closeModal);
+
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      // Add product
+      document.getElementById("productForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const newP = {
+          name: document.getElementById("pName").value.trim(),
+          sku: document.getElementById("pSku").value.trim(),
+          cat: document.getElementById("pCat").value,
+          price: Number(document.getElementById("pPrice").value),
+          qty: Number(document.getElementById("pQty").value),
+          reorder: Number(document.getElementById("pReorder").value),
+        };
+
+        // Basic duplicate SKU check
+        const exists = products.some(
+          (p) => p.sku.toLowerCase() === newP.sku.toLowerCase()
+        );
+        if (exists) {
+          alert("SKU already exists. Please use a unique SKU.");
+          return;
+        }
+
+        products.unshift(newP);
+        saveProducts(products);
+        renderProducts(document.getElementById("searchInput").value);
+        closeModal();
+      });
+
+      // Search
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        renderProducts(e.target.value);
+      });
+
+      // First render
+      renderProducts();
+    </script>
+  </body>
+</html>
